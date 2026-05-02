@@ -78,5 +78,5 @@ def main() -> None:
         print("{}")
         return
 
-    context = build_context(prompt, task_types, answers)
+    context = build_context(prompt, task_types, answers, gaps)
     print(json.dumps({"additionalContext": context}))

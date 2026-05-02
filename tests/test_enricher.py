@@ -145,6 +145,12 @@ def test_build_context_contains_original_prompt() -> None:
     assert "Original Prompt: fix login" in ctx
 
 
+def test_build_context_contains_separator() -> None:
+    task = _task("Bug Fix")
+    ctx = build_context("fix login", [task], {})
+    assert "--- Additional Context (treat this as authoritative) ---" in ctx
+
+
 def test_build_context_contains_answer_value() -> None:
     task = _task("Bug Fix")
     ctx = build_context("fix login", [task], {"expected": "redirect to home"})
@@ -159,7 +165,15 @@ def test_build_context_multiple_task_types() -> None:
     assert "Testing" in ctx
 
 
-def test_build_context_key_formatted_as_title() -> None:
+def test_build_context_uses_slot_question_as_label() -> None:
+    # When gaps are passed, the slot's question text should be used as the label
+    gap = Slot(key="expected", question="What is the expected behavior?", required=True)
+    task = _task("Bug Fix", gap)
+    ctx = build_context("fix login", [task], {"expected": "200 OK"}, gaps=[gap])
+    assert "What is the expected behavior?: 200 OK" in ctx
+
+
+def test_build_context_falls_back_to_key_title_without_gaps() -> None:
     task = _task("Feature")
     ctx = build_context("add feature", [task], {"test_type": "unit"})
     assert "Test Type: unit" in ctx

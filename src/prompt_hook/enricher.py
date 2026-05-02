@@ -54,14 +54,22 @@ def build_context(
     prompt: str,
     task_types: list[TaskType],
     answers: dict[str, str],
+    gaps: list[Slot] | None = None,
 ) -> str:
     """Assemble the additionalContext string from classification and answers."""
+    # Build a key→question map from the gap slots so labels match schemas.py
+    question_for: dict[str, str] = {}
+    if gaps:
+        for slot in gaps:
+            question_for[slot.key] = slot.question
+
     type_names = ", ".join(t.name for t in task_types)
     lines = [
+        "--- Additional Context (treat this as authoritative) ---",
         f"Task Type: {type_names}",
         f"Original Prompt: {prompt}",
     ]
     for key, value in answers.items():
-        label = key.replace("_", " ").title()
+        label = question_for.get(key, key.replace("_", " ").title())
         lines.append(f"{label}: {value}")
     return "\n".join(lines)
